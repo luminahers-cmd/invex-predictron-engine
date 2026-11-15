@@ -71,8 +71,18 @@ class TestProductionModeEnforcement:
             ENVIRONMENT="production",
             SECRET_KEY="a-long-random-production-secret",
             DATABASE_URL="postgresql+asyncpg://user:pass@localhost/proddb",
+            SUPABASE_URL="https://example.supabase.co",
         )
         settings.validate_required()
+
+    def test_missing_supabase_config_fails_in_production(self):
+        settings = Settings(
+            ENVIRONMENT="production",
+            SECRET_KEY="a-long-random-production-secret",
+            DATABASE_URL="postgresql+asyncpg://user:pass@localhost/proddb",
+        )
+        with pytest.raises(RuntimeError, match="SUPABASE_URL or SUPABASE_JWT_SECRET"):
+            settings.validate_required()
 
     def test_default_secret_key_only_warns_in_development(self):
         settings = Settings(

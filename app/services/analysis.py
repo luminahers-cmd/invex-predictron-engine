@@ -49,8 +49,8 @@ async def run_analysis(
     persisted: AnalysisRequest | None = None
     try:
         persisted = await _persist_async(request, report, response, user_id=user_id)
-        if persisted is not None and isinstance(getattr(persisted, "id", None), str):
-            response.id = persisted.id
+        if persisted is not None and getattr(persisted, "id", None) is not None:
+            response.id = str(persisted.id)
     except Exception:
         logger.warning("Persistence layer error (analysis still returned)", exc_info=True)
 

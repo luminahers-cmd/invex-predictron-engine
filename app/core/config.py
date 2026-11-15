@@ -12,9 +12,21 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+asyncpg://postgres@localhost:5432/invex"
     DATABASE_ECHO: bool = False
 
+    # Legacy (kept for backwards compatibility with dev/test token minting).
+    # Production auth uses Supabase JWTs (see SUPABASE_* below).
     SECRET_KEY: str = "CHANGE_ME_IN_PRODUCTION"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     ALGORITHM: str = "HS256"
+
+    # --- Supabase authentication (Option A) -------------------------------
+    # Base URL of the Supabase project, e.g. https://<ref>.supabase.co
+    SUPABASE_URL: str = ""
+    # Expected JWT audience. Supabase access tokens use "authenticated".
+    SUPABASE_JWT_AUDIENCE: str = "authenticated"
+    # Optional HS256 shared secret fallback (Supabase project JWT secret).
+    # Prefer JWKS (derived from SUPABASE_URL) in production; this is a
+    # fallback for environments without JWKS access.
+    SUPABASE_JWT_SECRET: str = ""
 
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "https://*.vercel.app"]
 
@@ -63,6 +75,16 @@ class Settings(BaseSettings):
             warnings.append("SECRET_KEY is still set to the default value — change for production")
         if not self.DATABASE_URL:
             errors.append("DATABASE_URL is not configured")
+        # Production authentication is owned by Supabase (Option A). The
+        # backend must never fall back to the development JWT path in
+        # production, so at least one Supabase auth source is required.
+        if self.is_production and not (
+            self.SUPABASE_URL.strip() or self.SUPABASE_JWT_SECRET.strip()
+        ):
+            errors.append(
+                "SUPABASE_URL or SUPABASE_JWT_SECRET must be configured in "
+                "production (Supabase authentication)"
+            )
         if self.ENVIRONMENT.strip().lower() not in ("development", "production"):
             errors.append(
                 f"ENVIRONMENT must be 'development' or 'production', got {self.ENVIRONMENT!r}"

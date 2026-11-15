@@ -1,0 +1,1 @@
+export type LearningResponse = Record<string, unknown>;

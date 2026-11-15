@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.analyze import router as analyze_router
+from app.api.auth import router as auth_router
 from app.api.batch import router as batch_router
 from app.api.companies import router as companies_router
 from app.api.comparison import router as comparison_router
@@ -17,6 +18,7 @@ from app.api.venture import router as venture_router
 api_router = APIRouter(prefix="/api/v1")
 
 api_router.include_router(health_router)
+api_router.include_router(auth_router)
 api_router.include_router(analyze_router)
 api_router.include_router(companies_router)
 api_router.include_router(evaluation_router)

@@ -85,6 +85,7 @@ async def test_persist_analysis_creates_request_and_report():
 
     assert mock_session.add.call_count == 2
     assert mock_session.flush.call_count == 2
+    assert isinstance(result.id, str) and result.id
     assert result.startup_name == "PersistCo"
     assert "persistco.example.com" in result.website
 

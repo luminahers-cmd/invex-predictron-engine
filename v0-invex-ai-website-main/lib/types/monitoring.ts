@@ -1,0 +1,1 @@
+export type MonitorResponse = Record<string, unknown>;

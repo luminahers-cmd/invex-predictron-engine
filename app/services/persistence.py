@@ -9,6 +9,7 @@ for testability and composability.
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import TYPE_CHECKING
 
 from sqlalchemy import desc, select
@@ -50,6 +51,7 @@ async def persist_analysis(
         The persisted AnalysisRequest record.
     """
     db_request = AnalysisRequest(
+        id=str(uuid.uuid4()),
         user_id=user_id,
         startup_name=request.startup_name,
         website=str(request.website) if request.website else "",
@@ -77,8 +79,10 @@ async def persist_analysis(
     await session.flush()
 
     logger.info("Persisted analysis %s for '%s'", db_request.id, request.startup_name)
-    return db_request
+    logger.info("DB Request ID: %s", db_request.id)
+    logger.info("User ID: %s", user_id)
 
+    return db_request
 
 async def get_analysis(
     session: AsyncSession,
