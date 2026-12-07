@@ -182,7 +182,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     def _evict_if_needed(self) -> None:
         """Evict the least-recently-seen clients when the key cap is exceeded."""
         max_clients = settings.RATE_LIMIT_MAX_TRACKED_CLIENTS
-        while len(self._windows) > max_clients:
+        while len(self._windows) >= max_clients:
             # Keys are rotated to the end on every hit, so the first key in
             # insertion order is the least-recently-seen client.
             oldest = next(iter(self._windows))

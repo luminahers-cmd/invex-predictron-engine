@@ -65,3 +65,6 @@ jobs:
           last=${last#snapshot_v}; last=${last%.json}
           echo "Diffing committed snapshots: $prev -> $last"
           python -m benchmarks.benchmark_report --diff "$prev" "$last"
+      - name: Validate release integrity
+        run: python -m scripts.release_validation validate
+        if: always()
