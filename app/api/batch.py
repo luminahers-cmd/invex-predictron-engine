@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 
-from app.auth.jwt import get_current_user_optional
 from app.schemas.batch import (
     BatchJobDetailResponse,
     BatchJobListResponse,
@@ -15,6 +14,7 @@ from app.schemas.batch import (
     BatchJobSummary,
 )
 from app.services.batch import (
+    BatchCapacityExceededError,
     cancel_job,
     get_job_progress,
     get_job_status,
@@ -38,16 +38,23 @@ router = APIRouter(prefix="/batch", tags=["batch-processing"])
     ),
     responses={
         202: {"description": "Job accepted"},
+        429: {"description": "Batch capacity exceeded. Try again later."},
         422: {"description": "Validation error"},
     },
 )
 async def submit_job(
     request: BatchJobRequest,
     raw_request: Request,
-    current_user: dict[str, object] | None = Depends(get_current_user_optional),
 ) -> BatchJobSummary:
     engine = raw_request.app.state.predictron_engine
-    return submit_batch_job(request, engine)
+    try:
+        return submit_batch_job(request, engine)
+    except BatchCapacityExceededError:
+        raise HTTPException(
+            status_code=429,
+            detail="Batch capacity exceeded. Try again later.",
+            headers={"Retry-After": "60"},
+        )
 
 
 @router.get(
